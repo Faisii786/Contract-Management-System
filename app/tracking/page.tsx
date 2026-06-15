@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Alert, EmptyState, LoadingState } from "@/components/UiStates";
+import { Alert, EmptyState } from "@/components/UiStates";
+import { TableSkeleton } from "@/components/ui/Shimmer";
 import { StatusBadge } from "@/components/ui/Badge";
 import {
   DataTable,
@@ -17,16 +18,9 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { DEMO_MODE, DEMO_LOAD_DELAY_MS } from "@/lib/demo-config";
 import { demoDelay, demoTracking, type DemoTrackingRow } from "@/lib/demo-data";
 import { matchesSearch } from "@/lib/filter-utils";
-import { formatDate, formatSigningMode } from "@/lib/format";
-
-const STATUS_OPTIONS = [
-  { value: "all", label: "All statuses" },
-  { value: "uploaded", label: "Uploaded" },
-  { value: "pending", label: "Pending" },
-  { value: "waiting", label: "Waiting" },
-  { value: "in progress", label: "In Progress" },
-  { value: "signed", label: "Signed" },
-];
+import { formatSigningMode } from "@/lib/format";
+import { DateTimeCell } from "@/components/ui/DateTimeCells";
+import { SIGNATURE_STATUS_FILTER_OPTIONS } from "@/lib/sharepoint-columns";
 
 export default function TrackingPage() {
   const [rows, setRows] = useState<DemoTrackingRow[]>([]);
@@ -83,11 +77,8 @@ export default function TrackingPage() {
   }, [rows, search, statusFilter]);
 
   return (
-    <DashboardLayout
-      title="Tracking"
-      description="See who needs to sign each contract and where things stand."
-    >
-      {loading ? <LoadingState label="Loading tracking data..." /> : null}
+    <DashboardLayout title="Tracking">
+      {loading ? <TableSkeleton columns={8} filters={1} /> : null}
       {error ? <Alert type="error" message={error} /> : null}
       {!loading && !error && rows.length === 0 ? (
         <EmptyState message="No signing activity yet." />
@@ -103,7 +94,10 @@ export default function TrackingPage() {
                 label: "Status",
                 value: statusFilter,
                 onChange: setStatusFilter,
-                options: STATUS_OPTIONS,
+                options: [
+                  ...SIGNATURE_STATUS_FILTER_OPTIONS,
+                  { value: "waiting", label: "Waiting" },
+                ],
               },
             ]}
           />
@@ -119,7 +113,7 @@ export default function TrackingPage() {
                     <TableHeaderCell>Reference No.</TableHeaderCell>
                     <TableHeaderCell>Signer Email</TableHeaderCell>
                     <TableHeaderCell>Order</TableHeaderCell>
-                    <TableHeaderCell>Sign Order</TableHeaderCell>
+                    <TableHeaderCell>Signing Mode</TableHeaderCell>
                     <TableHeaderCell>Status</TableHeaderCell>
                     <TableHeaderCell>Last Updated</TableHeaderCell>
                     <TableHeaderCell>Remarks</TableHeaderCell>
@@ -140,7 +134,7 @@ export default function TrackingPage() {
                       <TableCell>
                         <StatusBadge status={row.signerStatus} />
                       </TableCell>
-                      <TableCell>{formatDate(row.lastChecked)}</TableCell>
+                      <DateTimeCell value={row.lastChecked} />
                       <TableCell className="max-w-[200px] truncate">
                         {row.remarks ?? "—"}
                       </TableCell>

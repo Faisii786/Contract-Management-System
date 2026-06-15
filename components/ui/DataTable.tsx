@@ -8,14 +8,14 @@ export function DataTable({
   label?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card)] shadow-[var(--shadow-md)]">
+    <div className="glass-panel overflow-hidden rounded-xl">
       {label ? (
-        <div className="flex items-center justify-between border-b border-[var(--card-border)] bg-[var(--table-head)] px-4 py-3">
-          <span className="text-sm font-semibold text-[var(--foreground)]">
+        <div className="flex items-center justify-between border-b border-[var(--card-border)] bg-[var(--table-head)] px-3 py-2">
+          <span className="text-xs font-semibold text-[var(--foreground)]">
             {label}
           </span>
           {count !== undefined ? (
-            <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--primary)]">
+            <span className="rounded-full border border-[var(--primary)]/20 bg-[var(--primary-soft)] px-2 py-0.5 text-[0.6875rem] font-medium text-[#7eb3ff]">
               {count} {count === 1 ? "record" : "records"}
             </span>
           ) : null}
@@ -34,7 +34,7 @@ export function Table({
   className?: string;
 }) {
   return (
-    <table className={`min-w-full text-sm ${className}`}>{children}</table>
+    <table className={`min-w-full text-xs ${className}`}>{children}</table>
   );
 }
 
@@ -48,7 +48,7 @@ export function TableHead({ children }: { children: React.ReactNode }) {
 
 export function TableHeaderCell({ children }: { children: React.ReactNode }) {
   return (
-    <th className="px-4 py-3 text-left text-xs font-semibold text-[var(--muted)]">
+    <th className="px-3 py-2 text-left text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--muted)]">
       {children}
     </th>
   );
@@ -71,12 +71,10 @@ export function TableRow({ children }: { children: React.ReactNode }) {
 export function TableCell({
   children,
   className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+  ...props
+}: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={`px-4 py-3 text-sm text-slate-300 ${className}`}>
+    <td className={`px-3 py-2 text-xs text-slate-300 ${className}`} {...props}>
       {children}
     </td>
   );

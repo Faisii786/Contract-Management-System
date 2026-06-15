@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Alert, EmptyState, LoadingState } from "@/components/UiStates";
+import { Alert, EmptyState } from "@/components/UiStates";
+import { TableSkeleton } from "@/components/ui/Shimmer";
 import { StatusBadge } from "@/components/ui/Badge";
 import {
   DataTable,
@@ -17,21 +18,12 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { DEMO_MODE, DEMO_LOAD_DELAY_MS } from "@/lib/demo-config";
 import { demoContracts, demoDelay, type DemoContract } from "@/lib/demo-data";
 import { matchesSearch } from "@/lib/filter-utils";
-import { formatDate, formatSigningMode } from "@/lib/format";
-
-const STATUS_OPTIONS = [
-  { value: "all", label: "All statuses" },
-  { value: "uploaded", label: "Uploaded" },
-  { value: "pending", label: "Pending" },
-  { value: "in progress", label: "In Progress" },
-  { value: "signed", label: "Signed" },
-];
-
-const SIGN_ORDER_OPTIONS = [
-  { value: "all", label: "All sign orders" },
-  { value: "sequential", label: "One at a time" },
-  { value: "parallel", label: "All at once" },
-];
+import { formatSigningMode } from "@/lib/format";
+import { DateTimeCell } from "@/components/ui/DateTimeCells";
+import {
+  SIGNATURE_STATUS_FILTER_OPTIONS,
+  SIGNING_MODE_FILTER_OPTIONS,
+} from "@/lib/sharepoint-columns";
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState<DemoContract[]>([]);
@@ -91,11 +83,8 @@ export default function ContractsPage() {
   }, [contracts, search, statusFilter, signOrderFilter]);
 
   return (
-    <DashboardLayout
-      title="Contracts"
-      description="View all uploaded contracts and check their signing status."
-    >
-      {loading ? <LoadingState label="Loading contracts..." /> : null}
+    <DashboardLayout title="All Contracts">
+      {loading ? <TableSkeleton columns={9} filters={2} /> : null}
       {error ? <Alert type="error" message={error} /> : null}
       {!loading && !error && contracts.length === 0 ? (
         <EmptyState message="No contracts uploaded yet. Upload your first contract to get started." />
@@ -111,13 +100,13 @@ export default function ContractsPage() {
                 label: "Status",
                 value: statusFilter,
                 onChange: setStatusFilter,
-                options: STATUS_OPTIONS,
+                options: SIGNATURE_STATUS_FILTER_OPTIONS,
               },
               {
-                label: "Sign Order",
+                label: "Signing Mode",
                 value: signOrderFilter,
                 onChange: setSignOrderFilter,
-                options: SIGN_ORDER_OPTIONS,
+                options: SIGNING_MODE_FILTER_OPTIONS,
               },
             ]}
           />
@@ -125,11 +114,8 @@ export default function ContractsPage() {
           {filteredContracts.length === 0 ? (
             <EmptyState message="No contracts match your search or filters." />
           ) : (
-            <DataTable
-              label="Your Contracts"
-              count={filteredContracts.length}
-            >
-              <Table>
+            <DataTable count={filteredContracts.length}>
+              <Table className="[&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
                 <TableHead>
                   <tr>
                     <TableHeaderCell>File Name</TableHeaderCell>
@@ -138,7 +124,7 @@ export default function ContractsPage() {
                     <TableHeaderCell>Signer Emails</TableHeaderCell>
                     <TableHeaderCell>Document Type</TableHeaderCell>
                     <TableHeaderCell>Sent Date</TableHeaderCell>
-                    <TableHeaderCell>Sign Order</TableHeaderCell>
+                    <TableHeaderCell>Signing Mode</TableHeaderCell>
                     <TableHeaderCell>Created</TableHeaderCell>
                     <TableHeaderCell>Modified</TableHeaderCell>
                   </tr>
@@ -146,27 +132,36 @@ export default function ContractsPage() {
                 <TableBody>
                   {filteredContracts.map((contract) => (
                     <TableRow key={contract.id}>
-                      <TableCell className="font-semibold text-[var(--foreground)]">
+                      <TableCell
+                        className="max-w-[180px] truncate font-semibold text-[var(--foreground)]"
+                        title={contract.name}
+                      >
                         {contract.name}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <StatusBadge status={contract.signatureStatus} />
                       </TableCell>
-                      <TableCell>{contract.agreementId ?? "—"}</TableCell>
-                      <TableCell className="max-w-[200px] truncate">
+                      <TableCell
+                        className="max-w-[140px] truncate"
+                        title={contract.agreementId ?? undefined}
+                      >
+                        {contract.agreementId ?? "—"}
+                      </TableCell>
+                      <TableCell
+                        className="max-w-[200px] truncate"
+                        title={contract.signerEmails ?? undefined}
+                      >
                         {contract.signerEmails ?? "—"}
                       </TableCell>
-                      <TableCell>{contract.documentType ?? "—"}</TableCell>
-                      <TableCell>{formatDate(contract.sentDate)}</TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {contract.documentType ?? "—"}
+                      </TableCell>
+                      <DateTimeCell value={contract.sentDate} />
+                      <TableCell className="whitespace-nowrap">
                         {formatSigningMode(contract.signingMode)}
                       </TableCell>
-                      <TableCell>
-                        {formatDate(contract.createdDateTime)}
-                      </TableCell>
-                      <TableCell>
-                        {formatDate(contract.lastModifiedDateTime)}
-                      </TableCell>
+                      <DateTimeCell value={contract.createdDateTime} />
+                      <DateTimeCell value={contract.lastModifiedDateTime} />
                     </TableRow>
                   ))}
                 </TableBody>

@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Rent Contract Portal",
-  description: "Upload and track your rent contracts in one place",
+  title: "Contracts Management",
+  description: "Upload and track your contracts in one place",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -25,9 +25,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${poppins.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-sm text-foreground leading-normal">
+      <body className="min-h-full flex flex-col bg-background font-sans text-[0.875rem] text-foreground leading-normal">
         {children}
       </body>
     </html>

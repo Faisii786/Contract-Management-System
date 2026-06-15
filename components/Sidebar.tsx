@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,8 +11,8 @@ import {
 } from "@/components/icons";
 
 const navItems = [
-  { href: "/contracts", label: "Contracts", icon: IconDocuments },
-  { href: "/upload", label: "Upload Contract", icon: IconUpload },
+  { href: "/contracts", label: "All Contracts", icon: IconDocuments },
+  { href: "/upload", label: "Upload Contracts", icon: IconUpload },
   { href: "/tracking", label: "Tracking", icon: IconTracking },
   { href: "/signed-contracts", label: "Completed", icon: IconSigned },
 ];
@@ -21,25 +22,45 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="flex w-[260px] shrink-0 flex-col border-r border-[var(--sidebar-border)] text-sm text-white"
+      className="relative flex w-[220px] shrink-0 flex-col border-r border-[var(--sidebar-border)] text-white"
       style={{
         background: `linear-gradient(180deg, var(--sidebar-from) 0%, var(--sidebar-to) 100%)`,
       }}
     >
-      <div className="border-b border-[var(--sidebar-border)] px-6 py-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--sidebar-accent)] shadow-lg shadow-blue-500/20">
-            <IconDocuments className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500">Rent Portal</p>
-            <h1 className="text-base font-semibold text-slate-100">Rent Contracts</h1>
-          </div>
+      <div
+        className="pointer-events-none absolute inset-y-0 right-0 w-px"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent, rgba(47,111,237,0.35), rgba(56,189,248,0.2), transparent)",
+        }}
+      />
+
+      <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--sidebar-border)] px-4">
+        <div className="relative shrink-0">
+          <div className="absolute -inset-1 rounded-full bg-[var(--primary-soft)] blur-sm" />
+          <Image
+            src="/logo.png"
+            alt="IRC Logo"
+            width={32}
+            height={32}
+            className="relative h-8 w-8 object-contain"
+            priority
+          />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-[11px] font-medium leading-tight text-[var(--muted)]">
+            IRC Portal
+          </p>
+          <h1 className="truncate text-[13px] font-semibold leading-tight text-slate-100">
+            Contracts Management
+          </h1>
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1.5 p-4">
-        <p className="mb-1 px-3 text-xs font-medium text-slate-600">Menu</p>
+      <nav className="relative flex flex-1 flex-col gap-1 p-3">
+        <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+          Menu
+        </p>
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -47,33 +68,27 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 ${
+              className={`group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-[var(--sidebar-accent)] text-white shadow-md shadow-blue-600/20"
-                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                  ? "bg-gradient-to-r from-[var(--primary-soft)] to-transparent text-white shadow-[var(--glow-primary)]"
+                  : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
               }`}
             >
+              {isActive ? (
+                <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[var(--glow-accent)]" />
+              ) : null}
               <Icon
-                className={`h-5 w-5 shrink-0 ${
+                className={`h-4 w-4 shrink-0 ${
                   isActive
-                    ? "text-white"
+                    ? "text-[var(--accent)]"
                     : "text-slate-500 group-hover:text-slate-300"
                 }`}
               />
-              {item.label}
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
       </nav>
-
-      <div className="border-t border-[var(--sidebar-border)] px-6 py-5">
-        <div className="rounded-xl border border-[var(--sidebar-border)] bg-white/[0.03] px-4 py-3">
-          <p className="text-xs font-medium text-slate-400">
-            International Recruitment
-          </p>
-          <p className="mt-0.5 text-xs text-slate-500">Rent contract signing</p>
-        </div>
-      </div>
     </aside>
   );
 }

@@ -1,4 +1,4 @@
-import { inputClassName } from "@/components/ui/FormField";
+import { Select, inputClassName } from "@/components/ui/FormField";
 
 export function ListToolbar({
   search,
@@ -19,7 +19,7 @@ export function ListToolbar({
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="min-w-[220px] flex-1">
-        <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+        <label className="mb-1 block text-[0.6875rem] font-medium text-[var(--muted)]">
           Search
         </label>
         <div className="relative">
@@ -48,20 +48,19 @@ export function ListToolbar({
 
       {filters?.map((filter) => (
         <div key={filter.label} className="min-w-[160px]">
-          <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+          <label className="mb-1 block text-[0.6875rem] font-medium text-[var(--muted)]">
             {filter.label}
           </label>
-          <select
+          <Select
             value={filter.value}
             onChange={(e) => filter.onChange(e.target.value)}
-            className={inputClassName}
           >
             {filter.options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       ))}
     </div>

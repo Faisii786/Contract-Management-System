@@ -47,5 +47,55 @@ export const RENT_TRACKING_COLUMNS = {
   remarks: "Remarks",
 } as const;
 
-/** Default metadata values written on upload */
-export const SIGNATURE_STATUS_UPLOADED = "Uploaded";
+/** Signature Status choices (SharePoint default: Draft) */
+export const SIGNATURE_STATUSES = [
+  "Completed",
+  "Rejected",
+  "Expired",
+  "Cancelled",
+  "Ready for Signature",
+  "Draft",
+  "Sent",
+] as const;
+
+export type SignatureStatus = (typeof SIGNATURE_STATUSES)[number];
+
+/** Written to SharePoint when a contract is first uploaded */
+export const SIGNATURE_STATUS_ON_UPLOAD: SignatureStatus = "Draft";
+
+/** Document Type choices (SharePoint default: Rent Contract) */
+export const DOCUMENT_TYPES = [
+  "Rent Contract",
+  "NDA",
+  "Renewal",
+  "Approval",
+  "Other",
+] as const;
+
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+export const DEFAULT_DOCUMENT_TYPE: DocumentType = "Rent Contract";
+
+/** Signing Mode choices (SharePoint default: Sequential) */
+export const SIGNING_MODES = ["Sequential", "Parallel"] as const;
+
+export type SigningMode = (typeof SIGNING_MODES)[number];
+
+export const DEFAULT_SIGNING_MODE: SigningMode = "Sequential";
+
+/** SharePoint default for Signer Emails column */
+export const DEFAULT_SIGNER_EMAILS = "faisalaslam218@gmail.com";
+
+export const SIGNATURE_STATUS_FILTER_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  ...SIGNATURE_STATUSES.map((status) => ({
+    value: status.toLowerCase(),
+    label: status,
+  })),
+];
+
+export const SIGNING_MODE_FILTER_OPTIONS = [
+  { value: "all", label: "All signing modes" },
+  { value: "sequential", label: "Sequential" },
+  { value: "parallel", label: "Parallel" },
+];

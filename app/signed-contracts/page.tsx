@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Alert, EmptyState, LoadingState } from "@/components/UiStates";
+import { Alert, EmptyState } from "@/components/UiStates";
+import { ButtonShimmer, TableSkeleton } from "@/components/ui/Shimmer";
 import { Button } from "@/components/ui/Button";
 import {
   DataTable,
@@ -21,7 +22,7 @@ import {
   type DemoSignedContract,
 } from "@/lib/demo-data";
 import { matchesSearch } from "@/lib/filter-utils";
-import { formatDate } from "@/lib/format";
+import { DateTimeCell } from "@/components/ui/DateTimeCells";
 
 export default function SignedContractsPage() {
   const [files, setFiles] = useState<DemoSignedContract[]>([]);
@@ -103,11 +104,8 @@ export default function SignedContractsPage() {
   }
 
   return (
-    <DashboardLayout
-      title="Completed Contracts"
-      description="Download contracts that have been fully signed by everyone."
-    >
-      {loading ? <LoadingState label="Loading signed contracts..." /> : null}
+    <DashboardLayout title="Completed Contracts">
+      {loading ? <TableSkeleton columns={3} filters={0} /> : null}
       {error ? <Alert type="error" message={error} /> : null}
       {info ? <Alert type="success" message={info} /> : null}
       {!loading && !error && files.length === 0 ? (
@@ -129,7 +127,7 @@ export default function SignedContractsPage() {
                 <TableHead>
                   <tr>
                     <TableHeaderCell>Signed File Name</TableHeaderCell>
-                    <TableHeaderCell>Modified Date</TableHeaderCell>
+                    <TableHeaderCell>Modified</TableHeaderCell>
                     <TableHeaderCell>Action</TableHeaderCell>
                   </tr>
                 </TableHead>
@@ -139,19 +137,19 @@ export default function SignedContractsPage() {
                       <TableCell className="font-semibold text-[var(--foreground)]">
                         {file.name}
                       </TableCell>
-                      <TableCell>
-                        {formatDate(file.lastModifiedDateTime)}
-                      </TableCell>
+                      <DateTimeCell value={file.lastModifiedDateTime} />
                       <TableCell>
                         <Button
                           variant="primary"
-                          className="!px-4 !py-2"
+                          className="min-w-[100px] !px-4 !py-2"
                           onClick={() => handleDownload(file.id)}
                           disabled={downloadingId === file.id}
                         >
-                          {downloadingId === file.id
-                            ? "Preparing..."
-                            : "Download"}
+                          {downloadingId === file.id ? (
+                            <ButtonShimmer className="h-3.5 w-16 bg-white/25" />
+                          ) : (
+                            "Download"
+                          )}
                         </Button>
                       </TableCell>
                     </TableRow>

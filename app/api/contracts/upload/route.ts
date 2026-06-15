@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess, validateSignerEmails } from "@/lib/api-utils";
 import { env } from "@/lib/env";
+import { DOCUMENT_TYPES, SIGNING_MODES } from "@/lib/sharepoint-columns";
 import {
   buildRentContractMetadata,
   updateFileMetadata,
@@ -40,7 +41,11 @@ export async function POST(request: NextRequest) {
       return apiError(emailError, 400);
     }
 
-    if (!["Sequential", "Parallel"].includes(signingMode)) {
+    if (!(DOCUMENT_TYPES as readonly string[]).includes(documentType)) {
+      return apiError("Invalid document type.", 400);
+    }
+
+    if (!(SIGNING_MODES as readonly string[]).includes(signingMode)) {
       return apiError("Signing mode must be Sequential or Parallel.", 400);
     }
 

@@ -2,7 +2,7 @@ import { env } from "@/lib/env";
 import {
   RENT_CONTRACTS_COLUMNS,
   RENT_TRACKING_COLUMNS,
-  SIGNATURE_STATUS_UPLOADED,
+  SIGNATURE_STATUS_ON_UPLOAD,
 } from "@/lib/sharepoint-columns";
 
 const GRAPH_BASE = "https://graph.microsoft.com/v1.0";
@@ -431,6 +431,6 @@ export function buildRentContractMetadata(fields: {
     [RENT_CONTRACTS_COLUMNS.signerEmails]: fields.signerEmails,
     [RENT_CONTRACTS_COLUMNS.documentType]: fields.documentType,
     [RENT_CONTRACTS_COLUMNS.signingMode]: fields.signingMode,
-    [RENT_CONTRACTS_COLUMNS.signatureStatus]: SIGNATURE_STATUS_UPLOADED,
+    [RENT_CONTRACTS_COLUMNS.signatureStatus]: SIGNATURE_STATUS_ON_UPLOAD,
   };
 }

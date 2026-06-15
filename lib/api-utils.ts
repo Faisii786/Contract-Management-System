@@ -10,6 +10,10 @@ export function apiSuccess<T>(data: T, status = 200) {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
 export function parseSignerEmails(raw: string): string[] {
   return raw
     .split(/[,;\n]+/)

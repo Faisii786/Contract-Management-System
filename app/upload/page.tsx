@@ -1,36 +1,91 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, KeyboardEvent, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { IconFile, IconUpload } from "@/components/icons";
 import { Alert } from "@/components/UiStates";
 import { Button } from "@/components/ui/Button";
+import { ButtonShimmer, FormSkeleton } from "@/components/ui/Shimmer";
 import { Card } from "@/components/ui/Card";
-import { FormField, inputClassName } from "@/components/ui/FormField";
+import { FormField, Select, inputClassName } from "@/components/ui/FormField";
 import {
   DEMO_MODE,
   DEMO_SUCCESS_MESSAGE,
   DEMO_UPLOAD_DELAY_MS,
 } from "@/lib/demo-config";
 import { demoDelay } from "@/lib/demo-data";
-import { validateSignerEmails } from "@/lib/api-utils";
+import {
+  isValidEmail,
+  parseSignerEmails,
+  validateSignerEmails,
+} from "@/lib/api-utils";
+import {
+  DEFAULT_DOCUMENT_TYPE,
+  DEFAULT_SIGNER_EMAILS,
+  DEFAULT_SIGNING_MODE,
+  DOCUMENT_TYPES,
+  SIGNING_MODES,
+  type DocumentType,
+  type SigningMode,
+} from "@/lib/sharepoint-columns";
 
-const DOCUMENT_TYPES = ["Rent Contract"];
-const SIGNING_MODES = [
-  { value: "Sequential", label: "One person at a time" },
-  { value: "Parallel", label: "Everyone at the same time" },
-];
+function initialSignerEmails(): string[] {
+  return parseSignerEmails(DEFAULT_SIGNER_EMAILS);
+}
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
-  const [signerEmails, setSignerEmails] = useState(
-    DEMO_MODE ? "ahmed.khan@example.com, landlord@irc.com" : "",
-  );
-  const [documentType, setDocumentType] = useState("Rent Contract");
-  const [signingMode, setSigningMode] = useState("Sequential");
+  const [signerEmailList, setSignerEmailList] = useState(initialSignerEmails);
+  const [emailInput, setEmailInput] = useState("");
+  const [emailInputError, setEmailInputError] = useState<string | null>(null);
+  const [documentType, setDocumentType] = useState<DocumentType>(DEFAULT_DOCUMENT_TYPE);
+  const [signingMode, setSigningMode] = useState<SigningMode>(DEFAULT_SIGNING_MODE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const signerEmails = signerEmailList.join(", ");
+
+  function resetSignerEmails() {
+    setSignerEmailList(initialSignerEmails());
+    setEmailInput("");
+    setEmailInputError(null);
+  }
+
+  function addSignerEmail() {
+    const email = emailInput.trim();
+    setEmailInputError(null);
+
+    if (!email) {
+      setEmailInputError("Enter an email address.");
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      setEmailInputError("Enter a valid email address.");
+      return;
+    }
+
+    if (signerEmailList.some((e) => e.toLowerCase() === email.toLowerCase())) {
+      setEmailInputError("This email is already added.");
+      return;
+    }
+
+    setSignerEmailList((prev) => [...prev, email]);
+    setEmailInput("");
+  }
+
+  function removeSignerEmail(email: string) {
+    setSignerEmailList((prev) => prev.filter((e) => e !== email));
+    setEmailInputError(null);
+  }
+
+  function handleEmailInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addSignerEmail();
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,9 +109,9 @@ export default function UploadPage() {
       await demoDelay(DEMO_UPLOAD_DELAY_MS);
       setSuccess(DEMO_SUCCESS_MESSAGE);
       setFile(null);
-      setSignerEmails("ahmed.khan@example.com, landlord@irc.com");
-      setDocumentType("Rent Contract");
-      setSigningMode("Sequential");
+      resetSignerEmails();
+      setDocumentType(DEFAULT_DOCUMENT_TYPE);
+      setSigningMode(DEFAULT_SIGNING_MODE);
       (event.target as HTMLFormElement).reset();
       setLoading(false);
       return;
@@ -81,9 +136,9 @@ export default function UploadPage() {
 
       setSuccess(data.message);
       setFile(null);
-      setSignerEmails("");
-      setDocumentType("Rent Contract");
-      setSigningMode("Sequential");
+      resetSignerEmails();
+      setDocumentType(DEFAULT_DOCUMENT_TYPE);
+      setSigningMode(DEFAULT_SIGNING_MODE);
       (event.target as HTMLFormElement).reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
@@ -93,32 +148,25 @@ export default function UploadPage() {
   }
 
   return (
-    <DashboardLayout
-      title="Upload Contract"
-      description="Upload your rent contract as a PDF. Signers will receive it automatically for signing."
-    >
-      <Card className="w-full">
-        <div className="mb-6 flex items-center gap-3 border-b border-[var(--card-border)] pb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-            <IconUpload className="h-5 w-5" />
+    <DashboardLayout title="Upload Contracts">
+      <Card className="relative w-full">
+        {loading ? (
+          <div className="absolute inset-0 z-10 rounded-xl bg-[var(--card)]/90 p-4 backdrop-blur-[1px]">
+            <FormSkeleton />
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              Upload a New Contract
-            </h3>
-            <p className="text-xs text-[var(--muted)]">PDF files only, up to 25 MB</p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="w-full space-y-5">
-          <FormField label="PDF File">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--card-border)] bg-[var(--input-bg)] px-6 py-8 transition-colors hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]">
-              <IconFile className="mb-2 h-8 w-8 text-[var(--muted)]" />
-              <span className="text-sm font-medium text-slate-300">
-                {file ? file.name : "Click to choose a PDF file"}
+        ) : null}
+        <form
+          onSubmit={handleSubmit}
+          className={`w-full space-y-5 ${loading ? "pointer-events-none opacity-40" : ""}`}
+        >
+          <FormField label="Name" hint="PDF files only, up to 25 MB">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--card-border)] bg-[var(--input-bg)] px-5 py-6 transition-colors hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]">
+              <IconFile className="mb-2 h-7 w-7 text-[var(--muted)]" />
+              <span className="text-xs font-medium text-slate-300">
+                {file ? file.name : "Choose a PDF file"}
               </span>
-              <span className="mt-1 text-xs text-[var(--muted)]">
-                or drag and drop here
+              <span className="mt-1 text-[0.6875rem] text-[var(--muted)]">
+                Click or drag and drop
               </span>
               <input
                 type="file"
@@ -130,64 +178,101 @@ export default function UploadPage() {
             </label>
           </FormField>
 
-          <FormField
-            label="Signer Emails"
-            hint="Separate multiple emails with commas or new lines."
-          >
-            <textarea
-              value={signerEmails}
-              onChange={(e) => setSignerEmails(e.target.value)}
-              rows={3}
-              placeholder="email1@example.com, email2@example.com"
-              className={inputClassName}
-              required
-            />
+          <FormField label="Signer Emails" hint="Type an email and click Add. Press Enter to add quickly.">
+            <div className="flex gap-2">
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  setEmailInputError(null);
+                }}
+                onKeyDown={handleEmailInputKeyDown}
+                placeholder="name@example.com"
+                className={inputClassName}
+              />
+              <Button type="button" variant="secondary" onClick={addSignerEmail}>
+                Add
+              </Button>
+            </div>
+            {emailInputError ? (
+              <p className="mt-1.5 text-[0.6875rem] text-[var(--error)]">{emailInputError}</p>
+            ) : null}
+            {signerEmailList.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {signerEmailList.map((email) => (
+                  <li
+                    key={email}
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] py-0.5 pl-2.5 pr-1 text-xs text-[var(--foreground)]"
+                  >
+                    <span>{email}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeSignerEmail(email)}
+                      className="rounded-full p-0.5 text-[var(--muted)] transition-colors hover:bg-[var(--error-soft)] hover:text-[var(--error)]"
+                      aria-label={`Remove ${email}`}
+                    >
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[0.6875rem] text-[var(--muted)]">No signers added yet.</p>
+            )}
           </FormField>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Document Type">
-              <select
+              <Select
                 value={documentType}
-                onChange={(e) => setDocumentType(e.target.value)}
-                className={inputClassName}
+                onChange={(e) => setDocumentType(e.target.value as DocumentType)}
               >
                 {DOCUMENT_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {type}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
 
-              <FormField label="How Should People Sign?">
-              <select
+            <FormField label="Signing Mode">
+              <Select
                 value={signingMode}
-                onChange={(e) => setSigningMode(e.target.value)}
-                className={inputClassName}
+                onChange={(e) => setSigningMode(e.target.value as SigningMode)}
               >
-                  {SIGNING_MODES.map((mode) => (
-                    <option key={mode.value} value={mode.value}>
-                      {mode.label}
-                    </option>
-                  ))}
-              </select>
+                {SIGNING_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {mode}
+                  </option>
+                ))}
+              </Select>
             </FormField>
           </div>
 
           {error ? <Alert type="error" message={error} /> : null}
           {success ? <Alert type="success" message={success} /> : null}
 
-          <div className="flex justify-end pt-2">
-            <Button type="submit" disabled={loading}>
+          <div className="flex justify-end border-t border-[var(--card-border)] pt-4">
+            <Button type="submit" disabled={loading} className="min-w-[160px]">
               {loading ? (
-                <>
-                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Uploading...
-                </>
+                <ButtonShimmer className="h-3.5 w-28 bg-white/25" />
               ) : (
                 <>
                   <IconUpload className="h-4 w-4" />
-                    Submit for Signing
+                  Upload to SharePoint
                 </>
               )}
             </Button>
